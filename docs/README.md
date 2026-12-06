@@ -5,8 +5,7 @@ Start with the [paper](../paper/main.pdf) for the mathematical statements and th
 
 ## Clone with GitHub CLI
 
-Use a GitHub account with access to the repository. Run `gh auth login` if
-`gh auth status` shows that you need to sign in.
+Run `gh auth login` if `gh auth status` shows that you need to sign in.
 
 ```sh
 gh auth status

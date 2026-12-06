@@ -5,9 +5,10 @@
 [![License: MIT](https://img.shields.io/badge/code-MIT-green)](LICENSE)
 [![Paper: CC BY 4.0](https://img.shields.io/badge/paper-CC%20BY%204.0-lightgrey)](paper/LICENSE)
 
-**Author:** Daniel Ayomide Shittu (Rowan University). **Status:** draft preprint, v0.2.0.
+**Author:** Daniel Ayomide Shittu (Rowan University). **Status:** preprint, v0.2.0.
 
-The paper is [`paper/main.pdf`](paper/main.pdf). It comes with a Lean 4 proof (Lean 4.15.0, no
+The [Zenodo preprint (DOI 10.5281/zenodo.24885062)](https://doi.org/10.5281/zenodo.24885062)
+is also available as [`paper/main.pdf`](paper/main.pdf). It comes with a Lean 4 proof (Lean 4.15.0, no
 Mathlib) of the results for t = 1 and for second-order correlation immunity.
 
 ## The idea
