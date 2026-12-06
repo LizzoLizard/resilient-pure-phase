@@ -95,12 +95,16 @@ cd paper && tectonic -X compile main.tex
 
 ## Acknowledgements
 
-Neon, a Google AI model, proposed the theorems in Sections 3–5 and wrote the first
-paper and Lean drafts. Claude (Anthropic, `claude-opus-5-5`, via Claude Code) found
-the proof of Lemma 3.2, wrote the Lean proofs, comparator bridge, and verification
-scripts, carried out the literature search and the scan behind Table 1, and revised
-the manuscript. Daniel Ayomide Shittu directed the work and is responsible for its
-content. See [`formalization.yaml`](formalization.yaml) for details.
+Daniel Ayomide Shittu formulated the research ideas, directed the work, and worked
+with Neon and Claude to develop the results. He is responsible for the content.
+
+Neon, a Google AI model, helped turn those ideas into the theorem statements in
+Sections 3–5 and wrote the first paper and Lean drafts. Claude (Anthropic,
+`claude-opus-5-5`, via Claude Code) found the proof of Lemma 3.2, wrote the Lean
+proofs, comparator bridge, and verification scripts, carried out the literature
+search and the scan behind Table 1, and revised the manuscript. OpenAI Codex
+helped prepare the GitHub repository, rebuild the paper, and edit the README.
+See [`formalization.yaml`](formalization.yaml) for details.
 
 ## License
 
