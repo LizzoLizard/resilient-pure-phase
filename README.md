@@ -65,6 +65,9 @@ immunity). `lean/Solution.lean` proves them:
 
 ## Build and verify
 
+See the [reproducibility guide](docs/README.md) for GitHub CLI setup, Lean checks,
+and instructions for rebuilding the paper.
+
 ```sh
 ./verify.sh   # Lean version, checksums, forbidden tokens, build, comparator, axioms, scripts
 ```
