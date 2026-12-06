@@ -1,0 +1,467 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{booktabs}
+\usepackage{xcolor}
+\usepackage[colorlinks,allcolors=blue!60!black]{hyperref}
+
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{proposition}[theorem]{Proposition}
+\theoremstyle{definition}
+\newtheorem{definition}{Definition}[section]
+\newtheorem{example}{Example}[section]
+\theoremstyle{remark}
+\newtheorem{remark}{Remark}[section]
+
+\newcommand{\F}{\mathbb{F}}
+\newcommand{\wt}{\operatorname{wt}}
+\newcommand{\nl}{\operatorname{nl}}
+\newcommand{\supp}{\operatorname{supp}}
+\newcommand{\RM}{\operatorname{RM}}
+\newcommand{\Ball}{\mathcal{B}}
+
+\title{Walsh Phase Rigidity and Nonlinearity Bounds\\for Resilient Boolean Functions in Odd Dimensions}
+\author{Daniel Ayomide Shittu\\Rowan University}
+\date{Draft, 5 December 2026}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+For a $t$-resilient Boolean function $f$ on $n$ variables, every Walsh value $W_f(a)$ is divisible by $2^{t+2}$. Combined with Parseval's identity, this gives the Sarkar--Maitra upper bound on the nonlinearity of $f$. We study the next binary digit of the Walsh spectrum. If $2^k$ divides every $W_f(a)$, the function $a \mapsto (W_f(a)/2^k) \bmod 2$ is a Reed--Muller codeword that vanishes on the Hamming ball of radius $t$, and this rules out its codewords of small weight. Consequently a fixed proportion of the Walsh values is divisible by $2^{k+1}$, which strengthens the Parseval argument. For $t = 1$ we show that at least $3/8$ of the Walsh values are divisible by $16$; the proof is elementary. Using the Kasami--Tokura theorem we obtain analogous statements for $k \ge 4$ and for correlation-immune functions that are not necessarily balanced. In odd dimensions this lowers the Sarkar--Maitra bound by one divisibility step in $49$ cases with $n \le 101$ and $t \le 4$. Examples are $\nl \le 16288$ for $1$-resilient functions on $15$ variables and $\nl \le 996$ for $1$-resilient functions on $11$ variables. The maximum nonlinearity of $2$-resilient functions on $11$ variables is $992$. The results for $t = 1$ and for second-order correlation immunity are formalized in Lean~4.
+\end{abstract}
+
+\section{Introduction}
+
+\subsection{The problem}
+Let $f : \F_2^n \to \F_2$ be a Boolean function, with Walsh transform
+\[
+  W_f(a) = \sum_{x \in \F_2^n} (-1)^{f(x) + a \cdot x}, \qquad a \in \F_2^n .
+\]
+The nonlinearity of $f$, its Hamming distance to the nearest affine function, is $\nl(f) = 2^{n-1} - \frac12 \max_a |W_f(a)|$. A function used as a combiner in a stream cipher should have high nonlinearity and be \emph{$t$-resilient}, meaning that $W_f(a) = 0$ for every $a$ of Hamming weight at most $t$ \cite{XM88}. Write $\nl_{t\text{-res}}(n)$ for the largest nonlinearity of a $t$-resilient function on $n$ variables. We are interested in upper bounds on $\nl_{t\text{-res}}(n)$ when $n$ is odd.
+
+Sarkar and Maitra \cite{SM00} showed that $2^{t+2}$ divides every Walsh value of a $t$-resilient function. By Parseval's identity $\sum_a W_f(a)^2 = 4^n$, the peak $\max_a |W_f(a)|$ is at least $2^{n/2}$. Hence it is at least the least multiple of $2^{t+2}$ that is $\ge 2^{n/2}$. Counting the forced zeros in Parseval's identity sharpens this slightly \cite[(57)]{Car10}. We call the resulting value of the peak the \emph{classical bound} (Definition~\ref{def:baseline}). For odd $n$, $2^{n/2}$ is irrational, and the classical bound can exceed $2^{n/2}$ by almost a full step $2^{t+2}$. The question is whether that step can be closed.
+
+\subsection{The idea}
+Suppose that $2^k$ divides every Walsh value. The \emph{residue phase}
+\[
+  Q_k(a) = \frac{W_f(a)}{2^k} \bmod 2
+\]
+has algebraic degree at most $k-1$ (Lemma~\ref{lem:phase}). If $f$ is $t$-resilient, $Q_k$ vanishes on the Hamming ball $\Ball_t$ of radius $t$. In particular $1 + Q_k$ equals $1$ at $0$ and at every unit vector $e_1, \dots, e_n$, and these $n+1$ points affinely span $\F_2^n$. A Reed--Muller codeword of small weight has a very rigid shape: its support lies in a proper affine subspace, or its degree-one part is nonzero. Both are incompatible with the values at $0, e_1, \dots, e_n$. So $1 + Q_k$ has large weight. That is, many Walsh values are divisible by $2^{k+1}$, and therefore lie strictly below the peak. This lowers the Parseval energy enough to exclude the classical bound in many odd dimensions.
+
+\subsection{Results}
+\begin{itemize}
+  \item \emph{Quadratic phase} (Section~\ref{sec:quad}). For $1$-resilient $f$ on $n \ge 4$ variables, $16 \mid W_f(a)$ for at least $\frac38 \cdot 2^n$ points $a$ (Theorem~\ref{thm:quad}). The proof uses an elementary lemma on quadratic functions (Lemma~\ref{lem:quad}) in place of Dickson's classification. Consequences: $\nl_{1\text{-res}}(9) \le 240$ and $\nl_{1\text{-res}}(15) \le 16288$ (Corollary~\ref{cor:quad}).
+  \item \emph{Higher phases} (Section~\ref{sec:kt}). For $k \ge 4$ and $t \ge 2$, $1 + Q_k$ has at least twice the minimum weight of its Reed--Muller code; for $t = 1$ we get a slightly smaller bound (Theorem~\ref{thm:kt}). This uses the Kasami--Tokura theorem. A three-case argument on a hyperplane handles the residue $P \equiv 2^{t+3} \pmod{2^{t+4}}$ (Theorem~\ref{thm:split}). Consequences: $\nl_{2\text{-res}}(11) = 992$ (Corollary~\ref{cor:n11t2}) and $\nl_{1\text{-res}}(11) \le 996$ (Corollary~\ref{cor:n11t1}).
+  \item \emph{Correlation immunity} (Section~\ref{sec:ci}). The same method applies to $t$-th order correlation-immune functions, which need not be balanced (Theorem~\ref{thm:ci}). For example, $\nl \le 16288$ for every second-order correlation-immune function on $15$ variables.
+  \item \emph{All odd $n \le 101$} (Section~\ref{sec:table}). Table~\ref{tab:all} lists the $49$ pairs $(n, \text{class})$ with $n$ odd, $n \le 101$ and $t \le 4$ in which one of these theorems excludes the classical bound. In each case the upper bound on $\nl$ drops by $2^{t+1}$ (resilient) or $2^{t}$ (correlation immune).
+\end{itemize}
+The following table compares the small cases with the classical bounds and with the best constructions we know of. The classical bound is that of Definition~\ref{def:baseline}.
+
+\begin{center}
+\begin{tabular}{@{}llccc@{}}
+\toprule
+$n$ & class & classical bound on $\nl$ & this paper & best known construction \\
+\midrule
+$9$  & $1$-resilient & $244$ & $240$ & $240$ (see Remark~\ref{rem:n9}) \\
+$11$ & $1$-resilient & $1000$ & $996$ & $992$ \\
+$11$ & $2$-resilient & $1000$ & $992$ & $992$ (Example~\ref{ex:mm}) \\
+$15$ & $1$-resilient & $16292$ & $16288$ & $16264$ \cite{SM07} \\
+$15$ & $2$nd-order CI & $16292$ & $16288$ & --- \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\subsection{What is proved how}
+All proofs are written out in this paper. Each uses one of three classical facts about Reed--Muller codes, stated in Theorem~\ref{thm:rm}:
+\begin{itemize}
+  \item the minimum-weight codewords;
+  \item the second weight;
+  \item the Kasami--Tokura classification of codewords of weight below twice the minimum distance.
+\end{itemize}
+The numerical corollaries rest on exact integer inequalities. Proposition~\ref{prop:table} is labelled ``computational'' and says how its inequalities were checked.
+
+The results for $t = 1$ and for second-order correlation immunity are formalized in Lean~4 without Mathlib: Lemma~\ref{lem:sm} for $t = 1, 2$, Lemma~\ref{lem:quad}, Theorem~\ref{thm:quad}, Corollary~\ref{cor:quad}, Theorem~\ref{thm:ci} for $t = 2$ and Corollary~\ref{cor:ci}. The Kasami--Tokura step is not formalized. For the rows of Table~\ref{tab:all} that use it, Lean checks only the arithmetic. Section~\ref{sec:lean} gives the details, and Appendix~\ref{app:map} maps results to Lean declarations.
+
+\subsection{Related work}
+Sarkar and Maitra \cite{SM00} proved the divisibility $2^{t+2} \mid W_f$ for $t$-resilient $f$ and $2^{t+1} \mid W_f$ for $t$-th order correlation-immune $f$, together with the resulting bounds. Tarannikov \cite{Tar00} and Zheng and Zhang \cite{ZZ00} obtained related bounds, which are tight for large $t$. Carlet \cite{Car01} and Carlet and Sarkar \cite{CS02} refined the divisibility using the algebraic degree $d$: $2^{t+2+\lfloor (n-t-2)/d \rfloor}$ divides $W_f$ for $t$-resilient $f$. For $d \le n-t-2$ this already gives one more factor of $2$. So in the cases of the table above the new content concerns functions of the largest possible degree $n - t - 1$ (resilient) or $n - t$ (correlation immune). Carlet's survey \cite[\S7]{Car10} and book \cite{Car21} collect these results. We found no earlier improvement of the classical bound for the cases in the table above.
+
+For all Boolean functions, Hou's bound on the covering radius of $\RM(1,n)$ \cite{Hou97} gives $\nl \le 1000$ for $n = 11$ and $\nl \le 16292$ for $n = 15$, so the bounds above also lie below the general ceiling. The recent determination of the covering radius of $\RM(1,9)$ \cite{HSS26,Li26} implies $\nl_{1\text{-res}}(9) \le 240$ (Remark~\ref{rem:n9}). Our proof of that bound is short and independent.
+
+The residue-phase idea for general and balanced functions appears in the author's \cite{GOP} and \cite{DPR}. The present paper adds the vanishing on the Hamming ball, which is specific to resilient and correlation-immune functions.
+
+\subsection{Outline}
+Section~\ref{sec:prelim} fixes notation and collects the classical facts and the divisibility lemmas. Section~\ref{sec:quad} treats the quadratic phase, Section~\ref{sec:kt} the higher phases, and Section~\ref{sec:ci} correlation-immune functions. Section~\ref{sec:table} contains Table~\ref{tab:all}, Section~\ref{sec:lean} describes the formalization, and Section~\ref{sec:open} lists open questions.
+
+\section{Preliminaries}\label{sec:prelim}
+
+\subsection{Notation}
+\begin{center}
+\begin{tabular}{@{}ll@{}}
+\toprule
+$\wt(a)$ & Hamming weight of $a \in \F_2^n$; also $\wt(g) = |\{x : g(x) = 1\}|$ for $g : \F_2^n \to \F_2$ \\
+$e_1, \dots, e_n$ & unit vectors of $\F_2^n$ \\
+$\Ball_t$ & Hamming ball $\{a : \wt(a) \le t\}$, of size $Z_{n,t} = \sum_{j=0}^{t} \binom{n}{j}$ \\
+$Z^{\mathrm{CI}}_{n,t}$ & $\sum_{j=1}^{t} \binom{n}{j}$, the number of $a$ with $1 \le \wt(a) \le t$ \\
+$W_f(a)$ & Walsh transform of $f$ \\
+$Q_k$ & residue phase $(W_f/2^k) \bmod 2$, defined when $2^k \mid W_f$ everywhere \\
+$P$ & an assumed bound $\max_a |W_f(a)| \le P$, to be excluded \\
+$\RM(r,n)$ & Reed--Muller code: functions $\F_2^n \to \F_2$ of algebraic degree $\le r$ \\
+$\Delta_h g$ & the difference $g(x) - g(x+h)$ of an integer-valued $g$ \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+A function $f$ is \emph{$t$-th order correlation immune} ($t$-CI) if $W_f(a) = 0$ whenever $1 \le \wt(a) \le t$, and \emph{$t$-resilient} if moreover $W_f(0) = 0$, that is, if $f$ is balanced \cite{XM88}. Parseval's identity is $\sum_a W_f(a)^2 = 4^n$.
+
+\begin{definition}[Classical bound]\label{def:baseline}
+Let $s = 2^{t+2}$ and $Z = Z_{n,t}$ for $t$-resilient functions, and let $s = 2^{t+1}$ and $Z = Z^{\mathrm{CI}}_{n,t}$ for $t$-CI functions. The \emph{classical peak bound} $B$ is the least multiple of $s$ with $(2^n - Z) B^2 \ge 4^n$.
+\end{definition}
+
+Every function in the class has $\max_a|W_f(a)| \ge B$. Indeed $s$ divides every Walsh value (Lemma~\ref{lem:sm}), and Parseval's identity over the $2^n - Z$ points not forced to be zero gives $(2^n - Z)\max|W_f|^2 \ge 4^n$. Hence $\nl \le 2^{n-1} - B/2$. This is Carlet's inequality \cite[(57)]{Car10}. In every case below it coincides with the Sarkar--Maitra bound. We say that a theorem \emph{improves} $(n, \text{class})$ if it shows that $\max_a|W_f(a)| \le B$ is impossible. Then $\max_a|W_f(a)| \ge B + s$, and the bound on $\nl$ drops by $s/2$.
+
+\subsection{Reed--Muller codes}
+We use three classical facts. The \emph{affine forms} in (b) and (c) are functions $y_j(a) = c_j + u_j \cdot a$, and \emph{independent} means that the linear parts $u_j$ are linearly independent.
+
+\begin{theorem}\label{thm:rm}
+Let $1 \le r \le n$.
+\begin{enumerate}
+  \item[(a)] \emph{Minimum weight} \cite[Ch.~13]{MS77}. Every nonzero $g \in \RM(r,n)$ has $\wt(g) \ge 2^{n-r}$. Equality holds exactly when $g = y_1 \cdots y_r$ for independent affine forms $y_1, \dots, y_r$, that is, when $g$ is the indicator of an affine subspace of dimension $n - r$.
+  \item[(b)] \emph{Second weight} \cite{KT70}, \cite[Ch.~15]{MS77}. If $r \ge 2$ and $n - r \ge 2$, no codeword of $\RM(r,n)$ has weight strictly between $2^{n-r}$ and $\frac32 \cdot 2^{n-r}$.
+  \item[(c)] \emph{Kasami--Tokura} \cite{KT70}; we use the form in \cite[Thm.~9]{GKZ08}. Let $r \ge 2$ and let $g \in \RM(r,n)$ satisfy $0 < \wt(g) < 2^{n-r+1}$. Then $g$ is one of the following, for independent affine forms $y_1, y_2, \dots$:
+  \begin{enumerate}
+    \item[(i)] $y_1 \cdots y_{r-\mu}\,(y_{r-\mu+1} \cdots y_r + y_{r+1} \cdots y_{r+\mu})$ with $3 \le \mu \le r$ and $r + \mu \le n$;
+    \item[(ii)] $y_1 \cdots y_{r-2}\,(y_{r-1} y_r + y_{r+1} y_{r+2} + \cdots + y_{r+2\mu-3}\, y_{r+2\mu-2})$ with $1 \le \mu$ and $2\mu \le n - r + 2$.
+  \end{enumerate}
+\end{enumerate}
+\end{theorem}
+
+Part (b) follows from (c): the weights in (c) are $2^{n-r+1} - 2^{n-r+1-\mu}$, and the smallest weight above $2^{n-r}$ occurs for form (ii) with $\mu = 2$.
+
+\subsection{Divisibility}
+
+\begin{lemma}[Differences of the Walsh transform]\label{lem:diff}
+Let $f : \F_2^n \to \F_2$, $k < n$, and $h_1, \dots, h_k, a \in \F_2^n$. Then $2^{k+1}$ divides $\Delta_{h_1} \cdots \Delta_{h_k} W_f(a)$.
+\end{lemma}
+
+\begin{proof}
+Expanding the definitions,
+\[
+  \Delta_{h_1} \cdots \Delta_{h_k} W_f(a) = \sum_{x} (-1)^{f(x) + a \cdot x} \prod_{r=1}^{k} \bigl(1 - (-1)^{h_r \cdot x}\bigr).
+\]
+Each factor is $0$ or $2$. So the product is $2^k$ on $V = \{x : h_r \cdot x = 1 \text{ for all } r\}$ and $0$ elsewhere. If $V$ is empty the sum is $0$. Otherwise $V$ is an affine subspace of dimension at least $n - k \ge 1$, so $|V|$ is even. A sum of an even number of signs $\pm 1$ is even.
+\end{proof}
+
+\begin{lemma}[Residue phase]\label{lem:phase}
+Let $1 \le k \le n - 1$, and suppose that $2^k$ divides $W_f(a)$ for every $a$. Then $Q_k = (W_f/2^k) \bmod 2$ has algebraic degree at most $k - 1$.
+\end{lemma}
+
+\begin{proof}
+A function $g : \F_2^n \to \F_2$ has degree at most $k - 1$ exactly when all its $k$-fold differences vanish. By Lemma~\ref{lem:diff}, every $k$-fold difference of $W_f$ is divisible by $2^{k+1}$. So every $k$-fold difference of $W_f/2^k$ is even.
+\end{proof}
+
+\begin{lemma}[Divisibility of the spectrum \cite{SM00}]\label{lem:sm}
+\begin{enumerate}
+  \item[(a)] If $f$ is $t$-resilient and $n \ge t + 2$, then $2^{t+2} \mid W_f(a)$ for every $a$.
+  \item[(b)] If $f$ is $t$-CI and $n \ge t + 1$, then $2^{t+1} \mid W_f(a)$ for every $a$.
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+We give the short proof by induction on $\wt(a)$, since it is the one formalized.
+
+(a) Let $m = t + 1 < n$. If $\wt(a) \le t$, then $W_f(a) = 0$. Otherwise choose distinct coordinates $i_1, \dots, i_m$ in the support of $a$, and put $b = a + e_{i_1} + \cdots + e_{i_m}$. Then
+\[
+  \Delta_{e_{i_1}} \cdots \Delta_{e_{i_m}} W_f(b) = \sum_{S \subseteq \{1, \dots, m\}} (-1)^{|S|} \, W_f\Bigl(b + \sum_{j \in S} e_{i_j}\Bigr).
+\]
+This is divisible by $2^{m+1} = 2^{t+2}$ by Lemma~\ref{lem:diff}. The term with $S = \{1, \dots, m\}$ is $\pm W_f(a)$. Every other term is evaluated at a point of weight $\wt(a) - m + |S| < \wt(a)$, and so is divisible by $2^{t+2}$ by induction.
+
+(b) The same argument with $m = t$ applies to every $a \neq 0$. For $a = 0$, the difference $\Delta_{e_1} \cdots \Delta_{e_t} W_f(0)$ equals $W_f(0)$ plus values at points of weight between $1$ and $t$. Those values vanish, so $2^{t+1} \mid W_f(0)$ by Lemma~\ref{lem:diff}.
+\end{proof}
+
+Lemma~\ref{lem:sm}(b) says in particular that the weight of a $t$-CI function is divisible by $2^t$, a known fact \cite[\S7.1]{Car10}.
+
+\section{The quadratic phase}\label{sec:quad}
+
+We write $S(Q) = \sum_x (-1)^{Q(x)}$ for $Q : \F_2^n \to \F_2$. Then $\wt(Q) = (2^n - S(Q))/2$.
+
+\begin{lemma}\label{lem:plateau}
+If $Q$ has degree at most $2$, then $S(Q)$ is $0$ or $\pm 2^j$ for some $j \ge 0$.
+\end{lemma}
+
+\begin{proof}
+The form $\beta(x,h) = Q(x+h) + Q(x) + Q(h) + Q(0)$ is bilinear because $\deg Q \le 2$. Let $R = \{h : \beta(\cdot, h) = 0\}$, a subspace, say of dimension $d$. Then
+\[
+  S(Q)^2 = \sum_{x,h} (-1)^{Q(x) + Q(x+h)} = \sum_{h} (-1)^{Q(h) + Q(0)} \sum_x (-1)^{\beta(x,h)} = 2^n \sum_{h \in R} (-1)^{Q(h)+Q(0)} .
+\]
+On $R$, the map $h \mapsto Q(h) + Q(0)$ is additive, so the last sum is $2^d$ or $0$. Hence $S(Q)^2 \in \{0, 2^{n+d}\}$, and $S(Q)$ is an integer.
+\end{proof}
+
+\begin{lemma}[Quadratic lemma]\label{lem:quad}
+Let $Q : \F_2^n \to \F_2$ have degree at most $2$. Suppose that for every $i$ there is a point $x_i$ with $Q(x_i) = Q(x_i + e_i) = 0$. Then $S(Q) \ge -2^{n-2}$, that is, $Q$ vanishes on at least $\frac38 \cdot 2^n$ points.
+\end{lemma}
+
+\begin{proof}
+For each $i$, the derivative $D_i Q(x) = Q(x) + Q(x + e_i)$ has degree at most $1$.
+
+\emph{Case 1: every $D_iQ$ is identically zero.} Then $Q$ is invariant under all translations by unit vectors, so it is constant. It vanishes at $x_1$, so $Q = 0$ and $S(Q) = 2^n$.
+
+\emph{Case 2: some $D_iQ$ is not identically zero.} $D_iQ$ is affine and vanishes at $x_i$, so it is not the constant $1$. Its zero set $E$ is therefore an affine hyperplane, with $|E| = 2^{n-1}$. The translation $x \mapsto x + e_i$ maps $E$ and its complement to themselves, because $D_iQ(x + e_i) = D_iQ(x)$. On the complement of $E$ it changes the value of $Q$. So the contributions of the complement to $S(Q)$ cancel in pairs, and
+\[
+  S(Q) = \sum_{x \in E} (-1)^{Q(x)} \ge -(2^{n-1} - 1) + 1 = -2^{n-1} + 2,
+\]
+since $x_i \in E$ and $Q(x_i) = 0$. By Lemma~\ref{lem:plateau}, $S(Q)$ is $0$ or $\pm 2^j$. A negative power of two greater than $-2^{n-1}$ is at least $-2^{n-2}$.
+\end{proof}
+
+\begin{remark}
+The bound is sharp. On $\F_2^5$, $Q(x) = \sum_{i<j} x_i x_j$ vanishes at $0$ and at every $e_i$, and $\wt(Q) = 20 = \frac58 \cdot 32$. Lemma~\ref{lem:quad} replaces the use of Dickson's classification of quadratic forms \cite[Ch.~15]{MS77} in an earlier version of this argument.
+\end{remark}
+
+\begin{theorem}\label{thm:quad}
+Let $n \ge 4$ and let $f$ be $1$-resilient on $n$ variables. Then:
+\begin{enumerate}
+  \item[(a)] $8 \mid W_f(a)$ for every $a$, and $16 \mid W_f(a)$ for at least $\frac38 \cdot 2^n$ points $a$;
+  \item[(b)] if $\max_a |W_f(a)| \le P$ with $P \equiv 8 \pmod{16}$, then
+  \[
+    \tfrac58 \cdot 2^n P^2 + \bigl(\tfrac38 \cdot 2^n - (n+1)\bigr)(P-8)^2 \ \ge\ 4^n .
+  \]
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+(a) By Lemma~\ref{lem:sm}(a), $8 \mid W_f$. By Lemma~\ref{lem:phase} with $k = 3 \le n-1$, $Q_3$ has degree at most $2$. It vanishes on $\Ball_1$, so the hypothesis of Lemma~\ref{lem:quad} holds with $x_i = 0$. Hence $Q_3(a) = 0$, that is $16 \mid W_f(a)$, for at least $\frac38 \cdot 2^n$ points.
+
+(b) Let $A = \{a : 16 \mid W_f(a)\}$, so $|A| \ge \frac38 \cdot 2^n$ and $\Ball_1 \subseteq A$. For $a \in A \setminus \Ball_1$, $W_f(a)$ is a multiple of $16$ of absolute value at most $P \equiv 8 \pmod{16}$, so $|W_f(a)| \le P - 8$. On $\Ball_1$ the Walsh values vanish, and elsewhere $|W_f(a)| \le P$. Parseval's identity gives
+\[
+  4^n \le (2^n - |A|) P^2 + (|A| - (n+1))(P-8)^2,
+\]
+and the right-hand side decreases as $|A|$ increases.
+\end{proof}
+
+\begin{corollary}\label{cor:quad}
+$\nl_{1\text{-res}}(9) \le 240$ and $\nl_{1\text{-res}}(15) \le 16288$.
+\end{corollary}
+
+\begin{proof}
+For $n = 9$ take $P = 24$:
+\[
+  \tfrac58 \cdot 512 \cdot 24^2 + (192 - 10) \cdot 16^2 = 230{,}912 < 262{,}144 = 4^9 .
+\]
+So $\max|W_f| > 24$. Since $8 \mid W_f$, $\max|W_f| \ge 32$ and $\nl \le 256 - 16 = 240$.
+
+For $n = 15$ take $P = 184$:
+\[
+  20{,}480 \cdot 184^2 + 12{,}272 \cdot 176^2 = 1{,}073{,}508{,}352 < 1{,}073{,}741{,}824 = 4^{15} .
+\]
+So $\max|W_f| \ge 192$ and $\nl \le 16384 - 96 = 16288$.
+\end{proof}
+
+\begin{remark}\label{rem:n9}
+For $n = 9$ the classical bound is $244$. Any function on $9$ variables has $\nl \le 242$, since the covering radius of $\RM(1,9)$ is $242$ \cite{HSS26,Li26}. For a $1$-resilient function, $8 \mid W_f$ then gives $\max|W_f| \ge 32$, so $\nl \le 240$. Corollary~\ref{cor:quad} reaches the same bound without that much harder theorem. A $1$-resilient function with $\nl = 240$ on $9$ variables exists: take the Maiorana--McFarland construction $f(x,y) = \phi(y)\cdot x$ with $x \in \F_2^5$, $y \in \F_2^4$, and $\phi$ an injection into the $26$ vectors of weight at least $2$.
+\end{remark}
+
+\section{Higher phases}\label{sec:kt}
+
+\begin{theorem}\label{thm:kt}
+Let $t \ge 1$, $k \ge 4$ and $n \ge k + 1$. Let $f$ be $t$-resilient on $n$ variables with $2^k \mid W_f(a)$ for every $a$, and put $g = 1 + Q_k$.
+\begin{enumerate}
+  \item[(a)] If $t \ge 2$, or if $n < 2k - 2$, then $\wt(g) \ge 2^{n-k+2}$.
+  \item[(b)] If $t = 1$, then $\wt(g) \ge 2^{n-k+2} - 2^{n-2k+3}$.
+\end{enumerate}
+Equivalently, $2^{k+1} \mid W_f(a)$ for at least that many points $a$.
+\end{theorem}
+
+\begin{proof}
+Let $r = k - 1 \ge 3$. By Lemma~\ref{lem:phase}, $g \in \RM(r,n)$. Since $Q_k$ vanishes on $\Ball_t$, $g$ equals $1$ on $\Ball_t \supseteq \{0, e_1, \dots, e_n\}$. In particular $g \ne 0$. Suppose $\wt(g) < 2^{n-r+1} = 2^{n-k+2}$. By Theorem~\ref{thm:rm}(c), $g$ has form (i) or (ii).
+
+If $g$ has a factor $y_1$, which happens in form (ii) because $r - 2 \ge 1$ and in form (i) when $\mu < r$, then $\supp(g) \subseteq \{y_1 = 1\}$, a proper affine subspace. But $\supp(g)$ contains $0, e_1, \dots, e_n$, which affinely span $\F_2^n$.
+
+It remains to treat form (i) with $\mu = r$, which requires $2r \le n$:
+\[
+  g = y_1 \cdots y_r + y_{r+1} \cdots y_{2r}, \qquad \wt(g) = 2^{n-r+1} - 2^{n-2r+1} = 2^{n-k+2} - 2^{n-2k+3}.
+\]
+This proves (b), and (a) when $n < 2r = 2k - 2$. Now let $t \ge 2$. The two products are the indicators of the affine subspaces $S_A = \{y_1 = \dots = y_r = 1\}$ and $S_B = \{y_{r+1} = \dots = y_{2r} = 1\}$, so $\supp(g)$ is the symmetric difference $S_A \,\triangle\, S_B$. Since $0 \in \supp(g)$, we may assume $0 \in S_A \setminus S_B$ (otherwise swap the two products). Write $y_j(a) = 1 + u_j \cdot a$ for $j \le r$; this is the meaning of $0 \in S_A$. Put $\pi(a) = (u_1 \cdot a, \dots, u_r \cdot a) \in \F_2^r$, so that $S_A = \{\pi = 0\}$. Because $u_1, \dots, u_r$ are independent, $\pi$ is onto, so the vectors $\pi(e_1), \dots, \pi(e_n)$ span $\F_2^r$. Let $I = \{i : \pi(e_i) \ne 0\}$.
+
+For $i \in I$ we have $e_i \notin S_A$, so $e_i \in S_B$. Take distinct $i, j \in I$. For $l > r$ the form $y_l$ is affine, so $y_l(e_i + e_j) = y_l(e_i) + y_l(e_j) + y_l(0) = y_l(0)$. Some $y_l(0)$ is $0$ because $0 \notin S_B$, so $e_i + e_j \notin S_B$. But $e_i + e_j \in \Ball_2 \subseteq \Ball_t$ lies in $\supp(g)$, so $e_i + e_j \in S_A$, that is $\pi(e_i) = \pi(e_j)$. Hence all nonzero vectors $\pi(e_i)$ are equal, and they span a space of dimension at most $1 < r$. This contradiction proves (a).
+\end{proof}
+
+\begin{remark}\label{rem:t1}
+For $t = 1$ the case $\mu = r$ cannot be excluded from the values at $0, e_1, \dots, e_n$ alone. For example, let $n = 2r$, and choose linear coordinates $a \mapsto (p, q) \in \F_2^r \times \F_2^r$ in which $e_1, \dots, e_r$ map to $(0, w_1), \dots, (0, w_r)$ and $e_{r+1}, \dots, e_{2r}$ map to $(v_1, q^*), \dots, (v_r, q^*)$. Here $v_1, \dots, v_r$ and $w_1, \dots, w_r$ are bases of $\F_2^r$ and $q^* \ne 0$ differs from every $w_i$. Then the codeword $g = [p = 0] + [q = q^*]$ of $\RM(r, n)$ has the form (i) with $\mu = r$ and equals $1$ at $0$ and at every $e_i$. An earlier version of this paper claimed (a) also for $t = 1$; its proof of that case was wrong. We do not know whether this case occurs for the residue phase of a $1$-resilient function.
+\end{remark}
+
+\begin{theorem}\label{thm:ktenergy}
+Let $t \ge 2$ and $n \ge t + 3$, and put $M = 2^{n-t}$. Let $P \equiv 2^{t+2} \pmod{2^{t+3}}$ satisfy
+\begin{equation}\label{eq:kt}
+  (2^n - M) P^2 + (M - Z_{n,t})(P - 2^{t+2})^2 < 4^n .
+\end{equation}
+Then no $t$-resilient function on $n$ variables has $\max_a|W_f(a)| \le P$.
+\end{theorem}
+
+\begin{proof}
+By Lemma~\ref{lem:sm}, $2^{t+2} \mid W_f$. Theorem~\ref{thm:kt}(a) with $k = t + 2 \ge 4$ gives at least $M$ points with $2^{t+3} \mid W_f$. They include the $Z_{n,t}$ zeros, and at the others $|W_f| \le P - 2^{t+2}$. Parseval's identity then contradicts \eqref{eq:kt}, as in Theorem~\ref{thm:quad}(b).
+\end{proof}
+
+\begin{corollary}\label{cor:n11t2}
+$\nl_{2\text{-res}}(11) = 992$.
+\end{corollary}
+
+\begin{proof}
+For the upper bound, apply Theorem~\ref{thm:ktenergy} with $n = 11$, $t = 2$, $P = 48 \equiv 16 \pmod{32}$, $M = 512$ and $Z_{11,2} = 67$. Then
+\[
+  1536 \cdot 48^2 + 445 \cdot 32^2 = 3{,}994{,}624 < 4{,}194{,}304 = 4^{11}.
+\]
+So $\max|W_f| \ge 64$ and $\nl \le 1024 - 32 = 992$. The lower bound is Example~\ref{ex:mm}.
+\end{proof}
+
+\begin{example}\label{ex:mm}
+Let $\phi$ be an injection from $\F_2^5$ into the $42$ vectors of $\F_2^6$ of weight at least $3$, and set $f(x,y) = \phi(y) \cdot x$ for $x \in \F_2^6$, $y \in \F_2^5$. Then $W_f(\alpha, \beta) = 2^6 \sum_{y : \phi(y) = \alpha} (-1)^{\beta \cdot y}$. This is $0$ unless $\alpha$ lies in the image of $\phi$, so $f$ is $2$-resilient, and $|W_f| \le 64$, so $\nl(f) = 992$. This is the Maiorana--McFarland construction. The script \texttt{analysis/mm\_construction.py} checks it by a full Walsh transform.
+\end{example}
+
+The residue $P \equiv 2^{t+3} \pmod{2^{t+4}}$ needs an argument on a hyperplane.
+
+\begin{theorem}\label{thm:split}
+Let $t \ge 1$ and $n \ge t + 4$. Put $s_0 = 2^{t+2}$, $s_1 = 2^{t+3}$ and $M_0 = 2^{n-t-1}$, and let $M_A = M_0$ if $t \ge 2$ and $M_A = \frac78 M_0$ if $t = 1$. Let $f$ be $t$-resilient with $\max_a |W_f(a)| \le P$, where $P \equiv s_1 \pmod{2 s_1}$. Then $\max(E_A, E_B, E_C) \ge 4^n$, where
+\begin{align*}
+  E_A &= (2^n - M_A) P^2 + (M_A - Z_{n,t})(P - s_1)^2, \\
+  E_B &= \bigl(2^n - \tfrac32 M_0 - Z_{n,t}\bigr) P^2 + \tfrac32 M_0 (P - s_0)^2, \\
+  E_C &= \bigl(2^n - \tfrac54 M_0\bigr) P^2 + M_0 (P - s_0)^2 + \bigl(\tfrac14 M_0 - 1\bigr)(P - s_1)^2 .
+\end{align*}
+\end{theorem}
+
+\begin{proof}
+Let $Q = Q_{t+2}$. It lies in $\RM(t+1, n)$ by Lemmas~\ref{lem:sm} and~\ref{lem:phase}, and vanishes on $\Ball_t$. Note that $M_0$ is the minimum distance of $\RM(t+1,n)$. A point with $Q(a) = 1$ has $W_f(a) \equiv s_0 \pmod{s_1}$, hence $|W_f(a)| \le P - s_0$. A point with $2 s_1 \mid W_f(a)$ has $|W_f(a)| \le P - s_1$. By Theorem~\ref{thm:rm}(a,b), which applies because $t + 1 \ge 2$ and $n - t - 1 \ge 2$, there are three cases.
+
+\emph{Case A: $Q = 0$.} Then $s_1 \mid W_f$ everywhere. Theorem~\ref{thm:kt} with $k = t + 3 \ge 4$ gives at least $M_A$ points with $2 s_1 \mid W_f$, including the $Z_{n,t}$ zeros. For $t \ge 2$ this is part (a), with $2^{n-k+2} = M_0$. For $t = 1$ it is part (b), with $2^{n-2} - 2^{n-5} = \frac78 M_0$. So $\sum W_f^2 \le E_A$.
+
+\emph{Case B: $\wt(Q) \ge \frac32 M_0$.} The points with $Q = 1$ lie outside $\Ball_t$. So $\sum W_f^2 \le E_B$.
+
+\emph{Case C: $\wt(Q) = M_0$.} By Theorem~\ref{thm:rm}(a), $Q = y_1 \cdots y_{t+1}$ for independent affine forms. Since $Q(0) = 0$, some $y_j(0) = 0$, so $y_j(a) = u \cdot a$ with $u \ne 0$. On the hyperplane $L = \{a : u \cdot a = 0\}$, $Q = 0$, so $s_1 \mid W_f$ on $L$, and $L$ is disjoint from $\supp(Q)$. Apply Lemma~\ref{lem:diff} with $t + 3 < n$ directions inside $L$: the function $(W_f/s_1) \bmod 2$ restricted to $L \cong \F_2^{n-1}$ has degree at most $t + 2$. Its complement equals $1$ at $0$. By Theorem~\ref{thm:rm}(a) on $L$, at least $2^{n-1-(t+2)} = \frac14 M_0$ points of $L$ have $2 s_1 \mid W_f$, among them the zero at $a = 0$. So $\sum W_f^2 \le E_C$.
+
+In each case Parseval's identity $\sum W_f^2 = 4^n$ gives the claim.
+\end{proof}
+
+\begin{corollary}\label{cor:n11t1}
+$\nl_{1\text{-res}}(11) \le 996$.
+\end{corollary}
+
+\begin{proof}
+For $n = 11$, $t = 1$, $P = 48$: $M_A = 448$, $E_A = 4{,}132{,}864$, $E_B = 4{,}150{,}272$ and $E_C = 4{,}193{,}280$, all less than $4^{11} = 4{,}194{,}304$. So $\max|W_f| \ge 56$ and $\nl \le 1024 - 28 = 996$.
+\end{proof}
+
+\begin{remark}
+Case C uses only the zero at $a = 0$. The other zeros $e_i$ with $u_i = 0$ also lie in $L$, and using them would give a slightly smaller $E_C$. We did not need this.
+\end{remark}
+
+\begin{remark}[How often the tests apply]\label{rem:window}
+Write $P = 2^{n/2} + \delta$. To leading order in $2^{n/2}$, an energy test of the form ``$m$ of the $2^n$ points have $|W_f| \le P - s$'' excludes $P$ when $\delta < s\,m/2^n$. For Theorem~\ref{thm:quad} this gives $\delta < 3$, for Theorem~\ref{thm:ktenergy} it gives $\delta < 4$, for Theorem~\ref{thm:split} $\delta < 3$, and for Theorem~\ref{thm:ci} below $\delta < 3$. These windows do not depend on $t$. The classical bound has $0 \le \delta < s$. So an improvement occurs exactly when the classical bound lands in the window, and this depends on the binary digits of $\sqrt 2$, as in \cite{GOP}.
+\end{remark}
+
+\section{Correlation-immune functions}\label{sec:ci}
+
+\begin{theorem}\label{thm:ci}
+Let $t \ge 2$ and $n \ge t + 2$, and let $f$ be $t$-CI on $n$ variables, not necessarily balanced. Then $2^{t+1} \mid W_f$, and $2^{t+2} \mid W_f(a)$ for at least $M = \frac32 \cdot 2^{n-t}$ points $a$. Consequently, if $P \equiv 2^{t+1} \pmod{2^{t+2}}$ and
+\[
+  (2^n - M) P^2 + (M - Z^{\mathrm{CI}}_{n,t})(P - 2^{t+1})^2 < 4^n,
+\]
+then no $t$-CI function on $n$ variables has $\max_a|W_f(a)| \le P$.
+\end{theorem}
+
+\begin{proof}
+By Lemma~\ref{lem:sm}(b), $2^{t+1} \mid W_f$. By Lemma~\ref{lem:phase} with $k = t + 1$, $g = 1 + Q_{t+1} \in \RM(t, n)$, and $g(e_i) = 1$ for all $i$. In particular $g \ne 0$.
+
+Suppose $\wt(g) = 2^{n-t}$. By Theorem~\ref{thm:rm}(a), $g = y_1 \cdots y_t$ with independent affine forms, and each $y_j$ equals $1$ at every $e_i$. An affine form $c + u \cdot a$ with nonzero linear part and value $1$ at every $e_i$ must be $\sum_i a_i$. So all $y_j$ are equal, contradicting independence because $t \ge 2$. By Theorem~\ref{thm:rm}(b), $\wt(g) \ge \frac32 \cdot 2^{n-t}$. The energy test follows as in Theorem~\ref{thm:quad}(b). The $Z^{\mathrm{CI}}_{n,t}$ zeros lie in $\supp(g)$.
+\end{proof}
+
+For $t = 2$, Theorem~\ref{thm:rm} is not needed. $Q_3$ has degree at most $2$ and vanishes at every point of weight $1$ or $2$. So for each $i$, the point $x_i = e_j$ with $j \ne i$ satisfies $Q_3(x_i) = Q_3(x_i + e_i) = 0$, and Lemma~\ref{lem:quad} applies. This is the version formalized in Lean.
+
+\begin{corollary}\label{cor:ci}
+Every second-order correlation-immune function on $9$ variables has $\nl \le 240$, and on $15$ variables $\nl \le 16288$. This holds whether or not the function is balanced.
+\end{corollary}
+
+\begin{proof}
+For $n = 15$, $P = 184$, $M = 12{,}288$ and $Z^{\mathrm{CI}}_{15,2} = 120$:
+\[
+  20{,}480 \cdot 184^2 + 12{,}168 \cdot 176^2 = 1{,}070{,}286{,}848 < 4^{15}.
+\]
+For $n = 9$, $P = 24$, $M = 192$ and $Z^{\mathrm{CI}}_{9,2} = 45$: $320 \cdot 576 + 147 \cdot 256 = 221{,}952 < 4^9$. In both cases $8 \mid W_f$ then gives the stated bounds.
+\end{proof}
+
+\section{All odd dimensions up to 101}\label{sec:table}
+
+\begin{proposition}[Computational]\label{prop:table}
+Let $n$ be odd with $5 \le n \le 101$, let $1 \le t \le 4$ with $n \ge t + 4$, and consider the classes ``$t$-resilient'' and, for $t \ge 2$, ``$t$-CI''. Exactly $49$ of these pairs $(n, \text{class})$ are improved by Theorem~\ref{thm:quad}, Theorem~\ref{thm:ktenergy}, Theorem~\ref{thm:split} or Theorem~\ref{thm:ci}. They are listed in Table~\ref{tab:all}. In each case exactly one theorem applies, and it excludes the classical bound $B$ but not $B + s$.
+\end{proposition}
+
+{\sloppy\emph{Method.} For each pair, the script \texttt{analysis/table.py} computes $B$ (Definition~\ref{def:baseline}) and evaluates the energy inequality of each theorem at $P = B$ and at $P = B + s$, in exact integer arithmetic. It checks the residue condition on $P$ and the hypotheses on $n$ and $t$.\par}
+
+{\sloppy\emph{Checks.} The script \texttt{tools/gen\_certificates.py} turns each row into an inequality between natural numbers. Lean's kernel checks all $49$ inequalities by \texttt{decide}, with no axioms (\texttt{lean/Certificates.lean}).\par}
+
+\begin{table}[h]
+\centering\small
+\input{table1.tex}
+\caption{The $49$ improvements for odd $n \le 101$ and $t \le 4$. Here $P$ is the classical peak bound (Definition~\ref{def:baseline}), which the theorem excludes. ``Gain'' is the resulting decrease in the upper bound on $\nl$. ``res.'' means resilient and ``CI'' correlation immune.}\label{tab:all}
+\end{table}
+
+\section{Formalization}\label{sec:lean}
+\begingroup\sloppy
+
+The Lean~4 development (version 4.15.0, no Mathlib) is in the repository \texttt{resilient-pure-phase}. A reader needs to trust two short files. \texttt{lean/ChallengeDefs.lean} defines vectors, the Walsh transform, Hamming weight, nonlinearity, resilience and correlation immunity, with no imports. \texttt{lean/Challenge.lean} states nine results. \texttt{lean/Solution.lean} proves them. A comparator script checks that the statements in the two files are identical, that the definitions they depend on are identical, and that the proofs use only Lean's axioms \texttt{propext}, \texttt{Classical.choice} and \texttt{Quot.sound}.
+
+The proofs are in \texttt{lean/ResilientPhase.lean}. That file builds on \texttt{lean/SARCore.lean}, which is copied unchanged from \cite{DPR} and supplies the Walsh transform, differences, the Reed--Muller minimum distance and the Walsh spectrum of quadratic functions. Lemma~\ref{lem:plateau} is proved there by a different route. The Walsh spectrum of a quadratic function takes one nonzero absolute value, and Parseval's identity forces that value to be a power of two.
+
+Not formalized: Theorem~\ref{thm:rm}, and therefore Theorems~\ref{thm:kt}, \ref{thm:ktenergy} and~\ref{thm:split} and Theorem~\ref{thm:ci} for $t \ge 3$. For their numerical instances only the arithmetic is checked (Section~\ref{sec:table}).
+
+\endgroup
+
+\section{Open questions}\label{sec:open}
+\begin{enumerate}
+  \item The gaps $992 \le \nl_{1\text{-res}}(11) \le 996$ and $16264 \le \nl_{1\text{-res}}(15) \le 16288$ remain. A $1$-resilient function on $11$ variables with $\nl > 992$ has degree $9$: if its degree is at most $8$, then $16 \mid W_f$ by the degree-refined divisibility \cite{Car01,CS02}, and Case~A of Theorem~\ref{thm:split} applies.
+  \item Can the case $\mu = r$ of Theorem~\ref{thm:kt} occur for the residue phase of a $1$-resilient function (Remark~\ref{rem:t1})? If not, Case~A of Theorem~\ref{thm:split} holds with $M_A = M_0$ also for $t = 1$. For $t \ge 2$, Theorem~\ref{thm:kt} uses only the zeros at points of weight at most $2$; the other zeros in $\Ball_t$ should force a larger weight.
+  \item Can the windows of Remark~\ref{rem:window} be widened by iterating the hyperplane argument of Theorem~\ref{thm:split}?
+\end{enumerate}
+
+\appendix
+\section{Results and Lean declarations}\label{app:map}
+
+\begin{center}
+\begin{tabular}{@{}ll@{}}
+\toprule
+Result & Lean declaration (namespace \texttt{ResilientChallenge}) \\
+\midrule
+Lemma~\ref{lem:sm}(a), $t = 1$ & \texttt{resilient1\_walsh\_dvd8} \\
+Theorem~\ref{thm:quad}(a) & \texttt{resilient1\_three\_eighths} \\
+Theorem~\ref{thm:quad}(b) & \texttt{resilient1\_energy} (with $n$ zeros instead of $n+1$) \\
+Corollary~\ref{cor:quad} & \texttt{resilient1\_n9\_nl}, \texttt{resilient1\_n15\_nl} \\
+Theorem~\ref{thm:ci}, $t = 2$ & \texttt{ci2\_three\_eighths}, \texttt{ci2\_energy} \\
+Corollary~\ref{cor:ci} & \texttt{ci2\_n9\_nl}, \texttt{ci2\_n15\_nl} \\
+Lemma~\ref{lem:quad} & \texttt{ResilientPhase.quad\_sum\_ge} \\
+Lemma~\ref{lem:diff} & \texttt{SpectralArithmeticRigidity.diffs\_walshBool\_dvd} \\
+Lemma~\ref{lem:phase}, $k = 3$ & \texttt{ResilientPhase.phase3\_degLe2} \\
+Table~\ref{tab:all} (arithmetic) & \texttt{ResilientCertificates.cert\_n*} (49 theorems) \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\begin{thebibliography}{99}
+\bibitem{Car01} C. Carlet, On the coset weight divisibility and nonlinearity of resilient and correlation-immune functions, in: \emph{Sequences and their Applications (SETA 2001)}, Springer, 2002, 131--144.
+\bibitem{Car10} C. Carlet, Boolean functions for cryptography and error correcting codes, in: Y. Crama, P. L. Hammer (eds.), \emph{Boolean Models and Methods in Mathematics, Computer Science, and Engineering}, Cambridge University Press, 2010, 257--397.
+\bibitem{Car21} C. Carlet, \emph{Boolean Functions for Cryptography and Coding Theory}, Cambridge University Press, 2021.
+\bibitem{CS02} C. Carlet and P. Sarkar, Spectral domain analysis of correlation immune and resilient Boolean functions, \emph{Finite Fields Appl.} \textbf{8} (2002), 120--130.
+\bibitem{GKZ08} P. Gopalan, A. R. Klivans and D. Zuckerman, List-decoding Reed--Muller codes over small fields, in: \emph{Proc. STOC 2008}, ACM, 265--274.
+\bibitem{GOP} D. A. Shittu, The Balanced Parseval Bound and Zero-Free Walsh Spectra in Odd Dimensions, preprint, 2026, \href{https://doi.org/10.5281/zenodo.24772680}{doi:10.5281/zenodo.24772680}.
+\bibitem{DPR} D. A. Shittu, Directional phase rigidity and the covering radius of Reed--Muller codes, preprint and Lean formalization, 2026, \href{https://doi.org/10.5281/zenodo.24788632}{doi:10.5281/zenodo.24788632}.
+\bibitem{Hou97} X.-D. Hou, On the norm and covering radius of the first-order Reed--Muller codes, \emph{IEEE Trans. Inform. Theory} \textbf{43} (1997), 1025--1027, \href{https://doi.org/10.1109/18.568715}{doi:10.1109/18.568715}.
+\bibitem{HSS26} X.-D. Hou, E. Sabo and F. Slaughter, The covering radius of $\RM(1,9)$ is precisely $242$, Cryptology ePrint Archive, Report 2026/2529.
+\bibitem{KT70} T. Kasami and N. Tokura, On the weight structure of Reed--Muller codes, \emph{IEEE Trans. Inform. Theory} \textbf{16} (1970), 752--759.
+\bibitem{Li26} Y. Li, The covering radius of the first-order Reed--Muller code in nine variables is 242, arXiv:2611.00890, 2026.
+\bibitem{MS77} F. J. MacWilliams and N. J. A. Sloane, \emph{The Theory of Error-Correcting Codes}, North-Holland, 1977.
+\bibitem{SM00} P. Sarkar and S. Maitra, Nonlinearity bounds and constructions of resilient Boolean functions, in: \emph{CRYPTO 2000}, LNCS 1880, Springer, 2000, 515--532.
+\bibitem{SM07} S. Sarkar and S. Maitra, $15$-variable balanced and $1$-resilient functions with currently best known nonlinearities $16272$ and $16264$, Cryptology ePrint Archive, Report 2007/427.
+\bibitem{Tar00} Y. Tarannikov, On resilient Boolean functions with maximal possible nonlinearity, in: \emph{INDOCRYPT 2000}, LNCS 1977, Springer, 2000, 19--30.
+\bibitem{XM88} G.-Z. Xiao and J. L. Massey, A spectral characterization of correlation-immune combining functions, \emph{IEEE Trans. Inform. Theory} \textbf{34} (1988), 569--571.
+\bibitem{ZZ00} Y. Zheng and X.-M. Zhang, Improved upper bound on the nonlinearity of high order correlation immune functions, in: \emph{SAC 2000}, LNCS 2012, Springer, 2001, 262--274.
+\end{thebibliography}
+
+\end{document}

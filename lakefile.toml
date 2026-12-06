@@ -1,0 +1,22 @@
+name = "resilient-pure-phase-lean"
+version = "0.2.0"
+srcDir = "lean"
+defaultTargets = ["ChallengeDefs", "Challenge", "SARCore", "ResilientPhase", "Solution", "Certificates"]
+
+[[lean_lib]]
+name = "ChallengeDefs"
+
+[[lean_lib]]
+name = "Challenge"
+
+[[lean_lib]]
+name = "SARCore"
+
+[[lean_lib]]
+name = "ResilientPhase"
+
+[[lean_lib]]
+name = "Solution"
+
+[[lean_lib]]
+name = "Certificates"

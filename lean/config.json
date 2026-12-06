@@ -1,0 +1,20 @@
+{
+    "challenge_module": "Challenge",
+    "solution_module": "Solution",
+    "theorem_names": [
+        "ResilientChallenge.resilient1_walsh_dvd8",
+        "ResilientChallenge.resilient1_three_eighths",
+        "ResilientChallenge.resilient1_energy",
+        "ResilientChallenge.resilient1_n15_nl",
+        "ResilientChallenge.ci2_three_eighths",
+        "ResilientChallenge.ci2_energy",
+        "ResilientChallenge.ci2_n15_nl",
+        "ResilientChallenge.resilient1_n9_nl",
+        "ResilientChallenge.ci2_n9_nl"
+    ],
+    "permitted_axioms": [
+        "propext",
+        "Quot.sound",
+        "Classical.choice"
+    ]
+}

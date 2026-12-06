@@ -1,0 +1,154 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+version: "v0.4"
+
+project:
+  name: "resilient-pure-phase"
+  description: >-
+    Lean 4 proof (no Mathlib) that 8 divides every Walsh value of a 1-resilient or 2nd-order
+    correlation-immune Boolean function, that the residue phase W_F/8 mod 2 is then even on at
+    least 3/8 of F_2^n, and hence that nl <= 16288 for every 1-resilient function and every
+    2nd-order correlation-immune function on 15 variables. Integer certificates for the rows of
+    Table 1 that rest on the Kasami-Tokura theorem are included as separate kernel checks.
+  authors: ["Daniel Ayomide Shittu"]
+  responsible_maintainers: ["Daniel Ayomide Shittu"]
+  license: "MIT"
+
+sources:
+  - title: "Walsh Phase Rigidity and Nonlinearity Bounds for Resilient Boolean Functions in Odd Dimensions"
+    authors: ["Daniel Ayomide Shittu"]
+    type: "original-proof"
+    location: "paper/main.tex"
+    relationship: "formalizes"
+    note: >-
+      Lemma 2.4 (t = 1, 2), Lemma 3.2, Theorem 3.3, Corollary 3.4, Theorem 5.1 (t = 2) and
+      Corollary 5.2 are formalized end to end. Theorems 4.1, 4.2 and 4.4 and Theorem 5.1 for t >= 3
+      use the Kasami-Tokura theorem and are proved in the paper only; their numerical
+      instances are checked in lean/Certificates.lean. Appendix A of the paper maps results to
+      Lean declarations.
+    author_endorsement: "participated"
+  - title: "Directional phase rigidity and the covering radius of Reed-Muller codes"
+    authors: ["Daniel Ayomide Shittu"]
+    id: "https://doi.org/10.5281/zenodo.24788632"
+    type: "original-proof"
+    relationship: "background"
+    note: "lean/SARCore.lean is copied unchanged from this repository (Walsh, difference and Reed-Muller infrastructure)."
+    author_endorsement: "participated"
+
+classification:
+  arxiv: ["cs.IT", "math.CO", "cs.CR"]
+  msc2020: ["94D10", "94A60", "06E30"]
+
+status:
+  scope: >-
+    The nine statements in lean/Challenge.lean are proved in lean/Solution.lean with no
+    hypotheses beyond those stated. Dickson's theorem is not used: it is replaced by an
+    elementary pairing argument (Lemma 3.2). The Kasami-Tokura step (Theorems 4.1, 4.2, 4.4) and the
+    Reed-Muller weight gap for t >= 3 (Theorem 5.1) are not formalized; lean/Certificates.lean
+    only checks the integer inequalities of the corresponding table rows (lean/Certificates.lean
+    has one certificate per row of Table 1). No lower bounds
+    (constructions) are formalized.
+  sorry_count: 0
+  sorry_in_definitions: 0
+  axioms: ["propext", "Quot.sound", "Classical.choice"]
+  main_results:
+    - declaration: "ResilientChallenge.resilient1_n15_nl"
+      file: "lean/Solution.lean"
+      sorry_count: 0
+      axioms: ["propext", "Quot.sound", "Classical.choice"]
+      comparator_config: "lean/config.json"
+    - declaration: "ResilientChallenge.ci2_n15_nl"
+      file: "lean/Solution.lean"
+      sorry_count: 0
+      axioms: ["propext", "Quot.sound", "Classical.choice"]
+      comparator_config: "lean/config.json"
+    - declaration: "ResilientChallenge.resilient1_three_eighths"
+      file: "lean/Solution.lean"
+      sorry_count: 0
+      axioms: ["propext", "Quot.sound", "Classical.choice"]
+      comparator_config: "lean/config.json"
+    - declaration: "ResilientChallenge.ci2_three_eighths"
+      file: "lean/Solution.lean"
+      sorry_count: 0
+      axioms: ["propext", "Quot.sound", "Classical.choice"]
+      comparator_config: "lean/config.json"
+
+automation:
+  methods:
+    - method: "agent"
+      models: ["Neon"]
+      tool_setup: >-
+        Neon proposed the theorems (the 3/8 bound for t = 1, the Kasami-Tokura doubling for
+        k >= 4, the rank split, the correlation-immune bound), checked the integer
+        certificates, and wrote the first draft of the paper and of the Lean file
+        (ResilientPureQuad.lean, v0.1.0). That draft was never compiled and used a Dickson axiom.
+    - method: "agent"
+      models: ["claude-opus-5-5"]
+      framework: "Claude Code"
+      tool_setup: >-
+        Claude reviewed the draft against Carlet's advice, repaired the Lean build, replaced the
+        Dickson axiom by the pairing proof of Lemma 3.2, wrote lean/ResilientPhase.lean, the
+        Challenge/Solution bridge, Certificates.lean and the checking scripts, ran the
+        literature check, and rewrote the paper (v0.2.0). Lean 4.15.0, no Mathlib.
+  notes: >-
+    The author directed the work and reviewed the results. See the Acknowledgements in
+    README.md and in the paper.
+
+fidelity:
+  divergences: >-
+    None. Definitions are elementary (Fin n -> Bool vectors, Walsh transform as an explicit sum,
+    Hamming weight, Hamming distance to affine functions) and are stated in
+    lean/ChallengeDefs.lean. "t-resilient" is stated as "W_F(a) = 0 whenever wt(a) <= t", and
+    "t-th order correlation immune" as "W_F(a) = 0 whenever 1 <= wt(a) <= t", the standard
+    Xiao-Massey characterisations.
+
+review:
+  status: "self-assessed"
+  reviewers: []
+  notes: "No independent peer review recorded here."
+
+alignment:
+  namespace: "ResilientChallenge"
+  statements:
+    - source: "Lemma 2.4, t = 1 (8 divides the Walsh spectrum of a 1-resilient function)"
+      lean: "resilient1_walsh_dvd8"
+      module: "Solution"
+      status: "proved"
+    - source: "Theorem 3.3 (counting form)"
+      lean: "resilient1_three_eighths"
+      module: "Solution"
+      status: "proved"
+    - source: "Theorem 3.3 (energy form)"
+      lean: "resilient1_energy"
+      module: "Solution"
+      status: "proved"
+    - source: "Corollary 3.4 (n = 15, t = 1)"
+      lean: "resilient1_n15_nl"
+      module: "Solution"
+      status: "proved"
+    - source: "Theorem 5.1, t = 2 (counting form)"
+      lean: "ci2_three_eighths"
+      module: "Solution"
+      status: "proved"
+    - source: "Theorem 5.1, t = 2 (energy form)"
+      lean: "ci2_energy"
+      module: "Solution"
+      status: "proved"
+    - source: "Corollary 5.2 (n = 15, 2nd-order correlation immune)"
+      lean: "ci2_n15_nl"
+      module: "Solution"
+      status: "proved"
+    - source: "Corollary 3.4 (n = 9, t = 1)"
+      lean: "resilient1_n9_nl"
+      module: "Solution"
+      status: "proved"
+    - source: "Corollary 5.2 (n = 9, 2nd-order correlation immune)"
+      lean: "ci2_n9_nl"
+      module: "Solution"
+      status: "proved"
+
+acknowledgements: >-
+  Neon (Google AI model) proposed the theorems and wrote the first drafts. Claude (Anthropic,
+  claude-opus-5-5, via Claude Code) wrote the formal proof in lean/ResilientPhase.lean, the
+  comparator bridge and the checking scripts, ran the literature check, and revised the paper.
+  lean/SARCore.lean comes from the directional-phase-rigidity repository. The comparator check
+  follows the general-odd-parseval repository.

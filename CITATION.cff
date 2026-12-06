@@ -1,0 +1,35 @@
+cff-version: 1.2.0
+message: "If you use this work, please cite it using the following metadata."
+title: "Walsh Phase Rigidity and Nonlinearity Bounds for Resilient Boolean Functions in Odd Dimensions"
+authors:
+  - family-names: "Shittu"
+    given-names: "Daniel Ayomide"
+    affiliation: "Rowan University"
+type: software
+version: "v0.2.0"
+license: MIT
+keywords:
+  - Boolean functions
+  - Resilient functions
+  - Correlation immunity
+  - Nonlinearity
+  - Walsh-Hadamard transform
+  - Reed-Muller codes
+  - Lean 4
+  - Formal verification
+repository-code: "https://github.com/LizzoLizard/resilient-pure-phase"
+abstract: >-
+  For a t-resilient Boolean function, the residue phase (W_f/2^k) mod 2 is a Reed-Muller codeword
+  that vanishes on the Hamming ball of radius t, which forces a fixed proportion of Walsh values to
+  be divisible by 2^(k+1). This lowers the Sarkar-Maitra nonlinearity bound in 49 cases with odd
+  n <= 101 and t <= 4, e.g. nl <= 16288 for 1-resilient functions on 15 variables and
+  nl_2-res(11) = 992. Paper and Lean 4 proof of the t = 1 and second-order correlation-immune results.
+preferred-citation:
+  type: article
+  title: "Walsh Phase Rigidity and Nonlinearity Bounds for Resilient Boolean Functions in Odd Dimensions"
+  authors:
+    - family-names: "Shittu"
+      given-names: "Daniel Ayomide"
+      affiliation: "Rowan University"
+  year: 2026
+  notes: "Preprint (draft)"
